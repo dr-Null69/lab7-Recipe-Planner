@@ -1,4 +1,3 @@
-import { defineComponent, h } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { usePreferencesStore } from '@/shared/config'
 import { translateAppKey } from '../providers/i18n'
@@ -11,11 +10,6 @@ declare module 'vue-router' {
   }
 }
 
-const NotFoundPlaceholder = defineComponent({
-  name: 'NotFoundPlaceholder',
-  render: () => h('section', { class: 'page not-found' }, [h('span', '404'), h('h1', 'Not found')]),
-})
-
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes: [
@@ -23,7 +17,12 @@ const router = createRouter({
       path: '/',
       component: () => import('@/app/layouts/AppLayout.vue'),
       children: [
-        { path: '', redirect: '/recipes' },
+        {
+          path: '',
+          name: 'home',
+          component: () => import('@/pages/home'),
+          meta: { titleKey: 'routeHome' },
+        },
         {
           path: 'recipes',
           name: 'recipes',
@@ -44,9 +43,21 @@ const router = createRouter({
           meta: { titleKey: 'routeFavorites' },
         },
         {
+          path: 'meal-plan',
+          name: 'meal-plan',
+          component: () => import('@/pages/meal-plan'),
+          meta: { titleKey: 'routeMealPlan', confirmUnsaved: true },
+        },
+        {
+          path: 'account',
+          name: 'account',
+          component: () => import('@/pages/account'),
+          meta: { titleKey: 'routeAccount', confirmUnsaved: true },
+        },
+        {
           path: ':pathMatch(.*)*',
           name: 'not-found',
-          component: NotFoundPlaceholder,
+          component: () => import('@/pages/not-found'),
           meta: { titleKey: 'routeNotFound' },
         },
       ],
