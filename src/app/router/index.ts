@@ -11,9 +11,9 @@ declare module 'vue-router' {
   }
 }
 
-const PlaceholderView = defineComponent({
-  name: 'PlaceholderView',
-  render: () => h('section', { class: 'page' }, [h('h1', 'NOURISH')]),
+const NotFoundPlaceholder = defineComponent({
+  name: 'NotFoundPlaceholder',
+  render: () => h('section', { class: 'page not-found' }, [h('span', '404'), h('h1', 'Not found')]),
 })
 
 const router = createRouter({
@@ -23,16 +23,50 @@ const router = createRouter({
       path: '/',
       component: () => import('@/app/layouts/AppLayout.vue'),
       children: [
+        { path: '', redirect: '/recipes' },
+        {
+          path: 'recipes',
+          name: 'recipes',
+          component: () => import('@/pages/recipes'),
+          meta: { titleKey: 'routeRecipes' },
+        },
+        {
+          path: 'recipes/:id',
+          name: 'recipe-detail',
+          component: () => import('@/pages/recipe-detail'),
+          props: true,
+          meta: { titleKey: 'routeRecipeDetails', validateNumericId: true },
+        },
+        {
+          path: 'favorites',
+          name: 'favorites',
+          component: () => import('@/pages/favorites'),
+          meta: { titleKey: 'routeFavorites' },
+        },
         {
           path: ':pathMatch(.*)*',
-          name: 'placeholder',
-          component: PlaceholderView,
-          meta: { titleKey: 'routeHome' },
+          name: 'not-found',
+          component: NotFoundPlaceholder,
+          meta: { titleKey: 'routeNotFound' },
         },
       ],
     },
   ],
   scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach((to) => {
+  if (to.meta.validateNumericId) {
+    const rawId = String(to.params.id ?? '')
+    const isValid = /^\d+$/.test(rawId) && Number(rawId) > 0
+    if (!isValid) {
+      return {
+        name: 'not-found',
+        params: { pathMatch: to.path.split('/').slice(1) },
+      }
+    }
+  }
+  return true
 })
 
 router.afterEach((to) => {
